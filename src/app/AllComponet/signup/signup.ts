@@ -28,15 +28,17 @@ export class Signup {
         Validators.required,
         Validators.maxLength(20)
       ]),
+      
       phoneNumber: new FormControl('', [
-        Validators.required,
-        Validators.pattern(/^((\+20|0)?(10|11|12|15)\d{8}|(\+968)?[79]\d{7})$/)
-        //"^((\+20|0)?(10|11|12|15)\d{8}|(\+968)?[79]\d{7})$"
-      ]),
-      parentPhone: new FormControl('', [
-       // Validators.required,
-        Validators.pattern(/^((\+20|0)?(10|11|12|15)\d{8}|(\+968)?[79]\d{7})$/)
-      ]),
+   Validators.required,
+      Validators.pattern(/^((\+20|0)?(10|11|12|15)\d{8}|(\+968)?[79]\d{7})$/)
+    ]),
+
+parentPhone: new FormControl('', [
+ 
+      Validators.pattern(/^((\+20|0)?(10|11|12|15)\d{8}|(\+968)?[79]\d{7})$/)
+    ]),
+
       grade: new FormControl(''),
       email: new FormControl('', [
         Validators.required,
@@ -150,7 +152,8 @@ export class Signup {
       },
       error: (err) => {
         this.isLoading = false;
-        this.toaster.error(err.error.message || 'Registration failed');
+         
+        this.toaster.error( 'Registration failed');
       }
     });
   }

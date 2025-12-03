@@ -10,43 +10,91 @@
     <h3>{{ SelectLesson?.title }}</h3>
 
     <!-- Lesson Media Section -->
-    <div *ngIf="!ExamStarted && !showResult && mediaList.length > 0">
+    <div *ngIf="!ExamStarted && !showResult">
       <h2 class="text-center mb-4">Available Lesson Content</h2>
+
       <div class="row g-4">
         <div class="col-sm-6 col-md-4 col-lg-3" *ngFor="let media of mediaList">
           <div class="card h-100 shadow-sm custom-card">
             <div class="card-media p-2 video-container">
-              <img *ngIf="media.mediaType === 'Image'" [src]="media.previewUrl" class="card-img-top" alt="Image" draggable="false" (dragstart)="$event.preventDefault()">
-               <video 
-                 *ngIf="media.mediaType === 'Video'" 
-  crossorigin="anonymous"
-  class="w-100 protected-video" 
-  controls 
-  controlsList="nodownload noplaybackrate" 
-  disablePictureInPicture
-              (contextmenu)="$event.preventDefault()" (dragstart)="$event.preventDefault()" draggable="false">
-               
-              
-             
->
 
+              <!-- IMAGE -->
+              <img
+                *ngIf="isImage(media)"
+                [src]="media.previewUrl"
+                class="card-img-top"
+                alt="Image"
+                draggable="false"
+                (dragstart)="$event.preventDefault()"
+              >
+
+              <!-- VIDEO -->
+              <video
+                *ngIf="isVideo(media)"
+                class="w-100 protected-video"
+                style="max-height: 220px;"
+                playsinline
+                crossorigin="anonymous"
+                disablePictureInPicture
+                controls
+                controlsList="nodownload noplaybackrate"
+                (contextmenu)="$event.preventDefault()"
+                (dragstart)="$event.preventDefault()"
+                draggable="false"
+              >
                 <source [src]="media.previewUrl" type="video/mp4">
+                Your browser does not support the video tag.
               </video>
-              <img *ngIf="media.mediaType === 'Pdf'" src="assets/pdf-icon.png" class="img-fluid" alt="PDF">
-              <audio *ngIf="media.mediaType === 'Audio'" controls class="w-100" controlsList="nodownload">
+
+              <!-- AUDIO -->
+              <audio
+                *ngIf="isAudio(media)"
+                controls
+                class="w-100"
+                controlsList="nodownload"
+              >
                 <source [src]="media.previewUrl" type="audio/mpeg">
               </audio>
+
+              <!-- ✅ PDF PREVIEW -->
+              <div *ngIf="isPdf(media)" class="pdf-wrapper">
+                <iframe
+                  [src]="safeUrl(media.previewUrl)"
+                  width="100%"
+                  height="220px"
+                  style="border:none; border-radius:8px;"
+                ></iframe>
+
+                <a
+                  [href]="media.previewUrl"
+                  target="_blank"
+                  class="btn btn-outline-primary btn-sm mt-2 w-100"
+                >
+                  Open PDF
+                </a>
+              </div>
+
+              <!-- OTHER FILES (DOCX/PPTX/ZIP...) -->
+              <div *ngIf="isOtherFile(media)" class="text-center p-3">
+                <img src="assets/file-icon.png" width="60">
+                <p class="mt-2 fw-bold">{{ media.fileName }}</p>
+                <a
+                  [href]="media.previewUrl"
+                  target="_blank"
+                  class="btn btn-primary btn-sm w-100"
+                >
+                  Open File
+                </a>
+              </div>
+
             </div>
+
             <div class="card-body text-center">
               <h5 class="card-title">{{ media.fileName }}</h5>
             </div>
           </div>
         </div>
       </div>
-    </div>
-
-    <div *ngIf="!ExamStarted && !showResult && mediaList.length === 0" class="text-center mt-3">
-      <p class="text-muted">No content available for this lesson.</p>
     </div>
   </div>
 
@@ -60,28 +108,39 @@
             <h5 class="card-title">{{ exam.title }}</h5>
             <p class="card-text text-muted">Test your knowledge and skills! 🎯</p>
 
-            <!-- حالة الامتحان لو الطالب خلصه قبل (LocalStorage أو من الباك) -->
+            <!-- حالة الامتحان لو الطالب خلصه قبل -->
             <div *ngIf="examStatus[exam.id]?.completed" class="alert alert-success mt-3 text-center">
               <h5 class="mb-2">✔ You have already completed this exam.</h5>
-              <p *ngIf="examStatus[exam.id].score !== null" class="fw-bold mb-1">Your Score: {{ examStatus[exam.id].score }}</p>
-              <p *ngIf="examStatus[exam.id].percentage !== null" class="text-primary">Percentage: {{ examStatus[exam.id].percentage }}%</p>
+              <p *ngIf="examStatus[exam.id].score !== null" class="fw-bold mb-1">
+                Your Score: {{ examStatus[exam.id].score }}
+              </p>
+              <p *ngIf="examStatus[exam.id].percentage !== null" class="text-primary">
+                Percentage: {{ examStatus[exam.id].percentage }}%
+              </p>
             </div>
 
-            <!-- زر البدء بعد التحقق من localStorage و الباك -->
-            <button *ngIf="!examStatus[exam.id]?.completed" class="btn btn-primary mt-3"
-                    (click)="checkExamBeforeStart(exam.id, exam.title)">
+            <!-- زر البدء -->
+            <button
+              *ngIf="!examStatus[exam.id]?.completed"
+              class="btn btn-primary mt-3"
+              (click)="checkExamBeforeStart(exam.id, exam.title)"
+            >
               Start Exam
             </button>
           </div>
         </div>
       </div>
     </div>
-    <p *ngIf="exams.length === 0" class="text-muted text-center mt-3">No exams available.</p>
+
+    <p *ngIf="exams.length === 0" class="text-muted text-center mt-3">
+      No exams available.
+    </p>
   </div>
 
   <!-- Exam Questions Section -->
   <div *ngIf="ExamStarted" class="exam-questions mt-4">
     <h4>{{ selectedExamTitle }}</h4>
+
     <div *ngFor="let question of examQuestions" class="card mb-3 p-3 custom-card">
       <p><strong>{{ question.questionHeader }}</strong> ({{ question.mark }} Mark)</p>
       <ul class="list-group">
@@ -93,6 +152,7 @@
         </li>
       </ul>
     </div>
+
     <button class="btn btn-success mt-3" (click)="submitExam()" [disabled]="submitting">
       {{ submitting ? 'Submitting...' : 'Submit Exam' }}
     </button>
@@ -103,8 +163,13 @@
     <h2 class="text-success mb-3">🎉 Exam Completed!</h2>
     <h4 class="mb-4">{{ selectedExamTitle }}</h4>
 
-    <div class="display-4 fw-bold text-primary mb-3">{{ totalScore }} / {{ maxScore }}</div>
-    <div class="fs-3 mb-3">Percentage: <strong>{{ getPercentage() }}%</strong></div>
+    <div class="display-4 fw-bold text-primary mb-3">
+      {{ totalScore }} / {{ maxScore }}
+    </div>
+
+    <div class="fs-3 mb-3">
+      Percentage: <strong>{{ getPercentage() }}%</strong>
+    </div>
 
     <div class="progress mb-4" style="height: 30px;">
       <div class="progress-bar"
@@ -119,8 +184,12 @@
     </div>
 
     <div class="fs-4 mb-4">
-      <span *ngIf="getPercentage() >= 60" class="text-success">✅ Congratulations! You Passed!</span>
-      <span *ngIf="getPercentage() < 60" class="text-danger">❌ You need more practice</span>
+      <span *ngIf="getPercentage() >= 60" class="text-success">
+        ✅ Congratulations! You Passed!
+      </span>
+      <span *ngIf="getPercentage() < 60" class="text-danger">
+        ❌ You need more practice
+      </span>
     </div>
 
     <button class="btn btn-primary btn-lg" (click)="goBack()">Back to course</button>

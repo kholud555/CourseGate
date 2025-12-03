@@ -6,7 +6,7 @@ import { map, Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class HomeVideoService {
-   private api = 'http://localhost:5292/api/Media/UploadVideoForHome';
+   private api = 'https://api.biochemacademy.net/api/Media/UploadVideoForHome';
 
   constructor(private http: HttpClient) {}
 
@@ -25,7 +25,7 @@ export class HomeVideoService {
 
  getHomeVideoUrl(): Observable<string> {
   return this.http.get(
-    'http://localhost:5292/api/Media/ViewVideoForHome',
+    'https://api.biochemacademy.net/api/Media/ViewVideoForHome',
     { responseType: 'text' } // مهم جدًا
   );
 }

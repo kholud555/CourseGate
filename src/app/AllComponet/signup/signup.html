@@ -22,21 +22,24 @@
     <!-- Student Phone -->
     <div class="form-group">
       <label for="studentPhone">Student Phone Number</label>
-      <input type="text" id="studentPhone" placeholder="" formControlName="phoneNumber" />
+      <input type="text" id="studentPhone" placeholder="+968 9655 889" formControlName="phoneNumber" />
       <div *ngIf="f['phoneNumber'].touched && f['phoneNumber'].invalid" class="error-message">
         Phone number is required and must be valid.
+        Invalid number. Please enter an Omani number or egyption
       </div>
     </div>
 
     <!-- Parent Phone -->
     <div class="form-group">
       <label for="parentPhone">Parent Phone Number</label>
-      <input type="text" id="parentPhone" placeholder="" formControlName="parentPhone" />
+      <input type="text" id="parentPhone" placeholder="+968 7999 111" formControlName="parentPhone" />
       <div *ngIf="f['parentPhone'].touched && f['parentPhone'].invalid" class="error-message">
         Parent phone is required and must be valid.
+      Invalid number. Please enter an Omani number or egyption
       </div>
       <div *ngIf="RegisterForm.hasError('samePhone')" class="error-message">
         Parent phone must be different from student phone
+       
       </div>
     </div>
 

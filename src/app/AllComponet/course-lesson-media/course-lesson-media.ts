@@ -12,10 +12,11 @@ import { QuestionsOfExamDTO } from '../../InterFace/exam-dto';
 import { StudentExamResultDTO, SubmitExamDTO } from '../../InterFace/student-exam';
 import { Location } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
-import { Observable } from 'rxjs';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-course-lesson-media',
+  
   templateUrl: './course-lesson-media.html',
   styleUrls: ['./course-lesson-media.css'],
   imports: [CommonModule, NavBar]
@@ -51,6 +52,7 @@ export class CourseLessonMedia implements OnInit, OnDestroy {
     private studentExamService: StudentExamService,
     private location: Location,
     private toast: ToastrService,
+    private sanitizer: DomSanitizer
   ) {}
 
   ngOnInit(): void {
@@ -71,12 +73,43 @@ export class CourseLessonMedia implements OnInit, OnDestroy {
 
   ngOnDestroy() {}
 
+  // ✅ sanitize لأي previewUrl (مهم للـ pdf iframe)
+  safeUrl(url: string): SafeResourceUrl {
+    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  }
+
+  // ✅ helper عشان strict template مايديش errors
+  getMediaType(media: StudentAccessedMediaDTO): string {
+    return (media.mediaType || '').toLowerCase();
+  }
+
+  isOtherFile(media: StudentAccessedMediaDTO): boolean {
+    const t = this.getMediaType(media);
+    return !['video', 'image', 'audio', 'pdf'].includes(t);
+  }
+
+  isPdf(media: StudentAccessedMediaDTO): boolean {
+    return this.getMediaType(media) === 'pdf';
+  }
+
+  isVideo(media: StudentAccessedMediaDTO): boolean {
+    return this.getMediaType(media) === 'video';
+  }
+
+  isImage(media: StudentAccessedMediaDTO): boolean {
+    return this.getMediaType(media) === 'image';
+  }
+
+  isAudio(media: StudentAccessedMediaDTO): boolean {
+    return this.getMediaType(media) === 'audio';
+  }
+
   loadMediaForLesson(lessonId: number) {
     this.studentService.getMediaByLessonForStudent(lessonId).subscribe({
       next: (res) => {
         this.mediaList = res || [];
-        if(this.mediaList.length === 0) {
-          this.toast.info("لا توجد فيديوهات متاحة لهذا الدرس.");
+        if (this.mediaList.length === 0) {
+          this.toast.info("لا توجد ملفات متاحة لهذا الدرس.");
         }
       },
       error: (err) => {
@@ -102,16 +135,17 @@ export class CourseLessonMedia implements OnInit, OnDestroy {
   checkExamBeforeStart(examId: number, examTitle: string) {
     if (!this.studentId) return;
 
-    // تحقق من localStorage أولاً
     const completedExams = JSON.parse(localStorage.getItem('completedExams') || '{}');
     if (completedExams[examId]) {
       const result = completedExams[examId];
       this.toast.info("You already completed this exam (LocalStorage).");
+
       this.examStatus[examId] = {
         completed: true,
         score: result.score,
         percentage: result.percentage
       };
+
       this.selectedExamId = examId;
       this.selectedExamTitle = examTitle;
       this.totalScore = result.score;
@@ -121,13 +155,13 @@ export class CourseLessonMedia implements OnInit, OnDestroy {
       return;
     }
 
-    // إذا لم يوجد في localStorage، تحقق من الباك
     this.studentExamService.getMyResults().subscribe({
       next: (res: StudentExamResultDTO[]) => {
         const existingResult = res.find(r => r.examId === examId);
 
         if (existingResult) {
           this.toast.info("You already completed this exam.");
+
           this.examStatus[examId] = {
             completed: true,
             score: existingResult.score,
@@ -141,7 +175,6 @@ export class CourseLessonMedia implements OnInit, OnDestroy {
           this.showResult = true;
           this.ExamStarted = false;
 
-          // حفظ في localStorage
           completedExams[examId] = {
             score: existingResult.score,
             percentage: Math.round((existingResult.score / existingResult.totalQuestions) * 100),
@@ -186,7 +219,6 @@ export class CourseLessonMedia implements OnInit, OnDestroy {
   async submitExam() {
     if (!this.selectedExamId || !this.studentId) return;
 
-    // تحقق صارم لمنع إعادة الإرسال
     if (this.examStatus[this.selectedExamId]?.completed) {
       this.toast.info("You already submitted this exam.");
       return;
@@ -213,13 +245,13 @@ export class CourseLessonMedia implements OnInit, OnDestroy {
     }
 
     const examId = this.selectedExamId;
+
     this.examStatus[examId] = {
       completed: true,
       score: this.totalScore,
       percentage: this.getPercentage()
     };
 
-    // حفظ النتيجة في localStorage
     const completedExams = JSON.parse(localStorage.getItem('completedExams') || '{}');
     completedExams[examId] = {
       score: this.totalScore,

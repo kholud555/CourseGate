@@ -11,7 +11,7 @@ import { AdminStudentExamResult, ExamResultsDTO } from '../InterFace/exam-dto';
 })
 export class StudentExamService {
 
-  private baseUrl = 'http://localhost:5292/api/StudentExams';
+  private baseUrl = 'https://api.biochemacademy.net/api/StudentExams';
 
   constructor(private http: HttpClient, private authService: StudentService) {}
 
@@ -28,7 +28,7 @@ export class StudentExamService {
   }
 getStudentResultForAdmin(studentId: number): Observable<StudentExamResultDTO[]> {
   return this.http.get<StudentExamResultDTO[]>(
-    `http://localhost:5292/api/StudentExams/GetStudentResultForAdmin?studentId=${studentId}`
+    `https://api.biochemacademy.net/api/StudentExams/GetStudentResultForAdmin?studentId=${studentId}`
   );
 }
 

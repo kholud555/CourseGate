@@ -19,18 +19,18 @@ export class App {
   }
 
   // منع F12 و Ctrl+Shift+I/J و Ctrl+U
-  @HostListener('document:keydown', ['$event'])
-  disableKeys(event: KeyboardEvent) {
-    // F12
-    if (event.key === 'F12') event.preventDefault();
+  // @HostListener('document:keydown', ['$event'])
+  // disableKeys(event: KeyboardEvent) {
+  //   // F12
+  //   if (event.key === 'F12') event.preventDefault();
 
-    // Ctrl+Shift+I
-    if (event.ctrlKey && event.shiftKey && event.key === 'I') event.preventDefault();
+  //   // Ctrl+Shift+I
+  //   if (event.ctrlKey && event.shiftKey && event.key === 'I') event.preventDefault();
 
-    // Ctrl+Shift+J
-    if (event.ctrlKey && event.shiftKey && event.key === 'J') event.preventDefault();
+  //   // Ctrl+Shift+J
+  //   if (event.ctrlKey && event.shiftKey && event.key === 'J') event.preventDefault();
 
-    // Ctrl+U
-    if (event.ctrlKey && event.key === 'U') event.preventDefault();
-  }
+  //   // Ctrl+U
+  //   if (event.ctrlKey && event.key === 'U') event.preventDefault();
+ // }
 }

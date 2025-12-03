@@ -7,7 +7,7 @@ import { CreateLessonDTO, LessonDTO } from '../InterFace/lesson-dto';
   providedIn: 'root'
 })
 export class LessonService {
-  private baseUrl = 'http://localhost:5292/api/Lessons';
+  private baseUrl = 'https://api.biochemacademy.net/api/Lessons';
 
   constructor(private http: HttpClient) {}
 

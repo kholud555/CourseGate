@@ -8,7 +8,7 @@ import { SubjectDTO } from '../InterFace/subject';
 })
 export class SubjectService {
 
-  private baseUrl = 'http://localhost:5292/api/Subject';
+  private baseUrl = 'https://api.biochemacademy.net/api/Subject';
 
   constructor(private http: HttpClient) {}
 

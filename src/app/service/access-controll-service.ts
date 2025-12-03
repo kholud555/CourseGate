@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class AccessControlService {
-  private apiUrl = 'http://localhost:5292/api/Access';
+  private apiUrl = 'https://api.biochemacademy.net/api/Access';
 
   constructor(private http: HttpClient) {}
 

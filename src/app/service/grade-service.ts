@@ -8,7 +8,7 @@ import { CreatrGradedTO, GradeDTO } from '../InterFace/grade-dto';
 })
 export class GradeService {
 
-  private BaseUrl = `http://localhost:5292/api/Grade`;
+  private BaseUrl = `https://api.biochemacademy.net/api/Grade`;
 
   constructor(private http: HttpClient) {}
 
