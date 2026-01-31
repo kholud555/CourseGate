@@ -3,25 +3,44 @@
   <!-- Subject Select -->
   <div class="mb-3">
     <label for="subjectSelect" class="form-label fw-bold">Select Subject</label>
-    <select id="subjectSelect" class="form-select" [(ngModel)]="selectedSubjectId" (ngModelChange)="onSubjectChange()">
+    <select
+      id="subjectSelect"
+      class="form-select"
+      [(ngModel)]="selectedSubjectId"
+      (ngModelChange)="onSubjectChange()"
+    >
       <option value="0" disabled>Select Subject</option>
-      <option *ngFor="let sub of subjects" [value]="sub.id">{{ sub.subjectName }}</option>
+      <option *ngFor="let sub of subjects" [value]="sub.id">
+        {{ sub.subjectName }}
+      </option>
     </select>
   </div>
 
   <!-- Grade Select -->
   <div class="mb-3">
     <label for="gradeSelect" class="form-label fw-bold">Select Grade</label>
-    <select id="gradeSelect" class="form-select" [(ngModel)]="selectedGradeId" (ngModelChange)="onGradeChange()">
+    <select
+      id="gradeSelect"
+      class="form-select"
+      [(ngModel)]="selectedGradeId"
+      (ngModelChange)="onGradeChange()"
+    >
       <option value="0" disabled>Select Grade</option>
-      <option *ngFor="let grade of grades" [value]="grade.id">{{ grade.gradeName }}</option>
+      <option *ngFor="let grade of grades" [value]="grade.id">
+        {{ grade.gradeName }}
+      </option>
     </select>
   </div>
 
   <!-- Term Select -->
   <div class="mb-3">
     <label for="termSelect" class="form-label fw-bold">Select Term</label>
-    <select id="termSelect" class="form-select" [(ngModel)]="selectedTermId" (ngModelChange)="onTermChange()">
+    <select
+      id="termSelect"
+      class="form-select"
+      [(ngModel)]="selectedTermId"
+      (ngModelChange)="onTermChange()"
+    >
       <option value="0" disabled>Select Term</option>
       <option *ngFor="let term of terms" [value]="term.id">
         {{ term.termOrder === 0 ? 'First Term' : 'Second Term' }}
@@ -32,37 +51,48 @@
   <!-- Unit Select -->
   <div class="mb-3">
     <label for="unitSelect" class="form-label fw-bold">Select Unit</label>
-    <select id="unitSelect" class="form-select" [(ngModel)]="selectedUnitId" (ngModelChange)="onUnitChange()">
+    <select
+      id="unitSelect"
+      class="form-select"
+      [(ngModel)]="selectedUnitId"
+      (ngModelChange)="onUnitChange()"
+    >
       <option value="0" disabled>Select Unit</option>
-      <option *ngFor="let unit of units" [value]="unit.id">{{ unit.title }}</option>
+      <option *ngFor="let unit of units" [value]="unit.id">
+        {{ unit.title }}
+      </option>
     </select>
   </div>
 
-  
+  <!-- Lesson Select -->
+  <div class="mb-3" *ngIf="units.length > 0">
+    <label for="lessonSelect" class="form-label fw-bold">Select Lesson</label>
 
- <!-- Lesson Select -->
-<div class="mb-3" *ngIf="units.length > 0">
-  <label for="lessonSelect" class="form-label fw-bold">Select Lesson</label>
-  <select id="lessonSelect" class="form-select"
-  [(ngModel)]="selectedLessonId"
-  (change)="onLessonChange($event)">
-  
-    <option value="0" disabled selected>Select Lesson</option>
-    <option *ngFor="let lesson of lessons" [value]="lesson.id">
-  {{ lesson.title }} {{ lesson.isFree ? '(Free)' : '' }}
-</option>
+    <select
+      id="lessonSelect"
+      class="form-select"
+      [(ngModel)]="selectedLessonId"
+      (ngModelChange)="onLessonChange()"
+    >
+      <option [ngValue]="null" disabled>Select Lesson</option>
 
-  </select>
-</div>
+      <option *ngFor="let lesson of lessons" [ngValue]="lesson.id">
+        {{ lesson.title }} {{ lesson.isFree ? '(Free)' : '' }}
+      </option>
+    </select>
+  </div>
 
-<!-- Checkbox for Free -->
-<div class="form-check mb-3" *ngIf="selectedLessonId">
-  <input class="form-check-input" type="checkbox" id="freeCheckbox"
-         [checked]="isLessonFree(selectedLessonId)" (change)="toggleLessonFree($event)">
-  <label class="form-check-label fw-bold" for="freeCheckbox">
-    Make Lesson Free
-  </label>
-</div>
+  <!-- Toggle Button -->
+  <div class="mt-3" *ngIf="selectedLesson as lesson">
+    <button
+      class="btn"
+      [ngClass]="lesson.isFree ? 'btn-danger' : 'btn-success'"
+      (click)="toggleLessonFreeByButton()"
+      [disabled]="isLoading"
+    >
+      {{ lesson.isFree ? 'Make Lesson Paid' : 'Make Lesson Free' }}
 
+    </button>
+  </div>
 
 </div>

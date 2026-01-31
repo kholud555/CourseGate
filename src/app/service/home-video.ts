@@ -1,33 +1,37 @@
 import { Injectable } from '@angular/core';
-import { HttpClient,  HttpEvent,  HttpHeaders,  HttpRequest } from '@angular/common/http';
-import { map, Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable, firstValueFrom } from 'rxjs';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class HomeVideoService {
-   private api = 'https://api.biochemacademy.net/api/Media/UploadVideoForHome';
+
+  private presignApi = 'http://localhost:5292/api/Media/UploadVideoForHome';
+  private viewApi    = 'http://localhost:5292/api/Media/ViewVideoForHome';
 
   constructor(private http: HttpClient) {}
 
- getPresignedUrl(): Observable<string> {
-  return this.http.post(this.api, {}, { responseType: 'text' });
-}
+  // presigned PUT url
+  getPresignedUrl(): Observable<string> {
+    return this.http.post(this.presignApi, {}, { responseType: 'text' });
+  }
 
-
-  async uploadFileToR2(presignedUrl: string, file: File) {
+  // upload to R2
+  uploadFileToR2(presignedUrl: string, file: File) {
     return fetch(presignedUrl, {
       method: 'PUT',
-      headers: { "Content-Type": file.type },
+      headers: { 'Content-Type': file.type || 'video/mp4' }, // ✅ لازم يطابق الباك
       body: file
     });
   }
 
- getHomeVideoUrl(): Observable<string> {
-  return this.http.get(
-    'https://api.biochemacademy.net/api/Media/ViewVideoForHome',
-    { responseType: 'text' } // مهم جدًا
-  );
-}
+  // view signed GET url + cache bust
+  getHomeVideoUrl(): Observable<string> {
+    const bust = `?v=${Date.now()}`; // ✅ يمنع الكاش
+    return this.http.get(this.viewApi + bust, { responseType: 'text' });
+  }
 
+  // helper لو عايزة تستعملي async/await بدل toPromise
+  async getPresignedUrlAsync(): Promise<string> {
+    return firstValueFrom(this.getPresignedUrl());
+  }
 }

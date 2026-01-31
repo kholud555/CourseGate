@@ -1,27 +1,23 @@
 import { Component, OnInit } from '@angular/core';
-import { FreeContentDTO } from '../../InterFace/media-dto';
-import { StudentService } from '../../service/Student/student-service';
-import { ToastrService } from 'ngx-toastr';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
-import { LessonService } from '../../service/lesson-service';
-import { LessonDTO } from '../../InterFace/lesson-dto';
-import { GradeDTO } from '../../InterFace/grade-dto';
-import { HttpClient } from '@angular/common/http';
-import { GradeService } from '../../service/grade-service';
-import { SubjectDTO } from '../../InterFace/subject';
-import { SubjectService } from '../../service/subject';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+
+import { GradeService } from '../../service/grade-service';
+import { SubjectService } from '../../service/subject';
+import { SubjectDTO } from '../../InterFace/subject';
+import { GradeDTO } from '../../InterFace/grade-dto';
 
 @Component({
   selector: 'app-free',
   standalone: true,
-  imports: [CommonModule , FormsModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './free.html',
   styleUrl: './free.css'
 })
 export class Free implements OnInit {
-  
+
   subjects: SubjectDTO[] = [];
   selectedSubjectId: number = 0;
 
@@ -29,7 +25,6 @@ export class Free implements OnInit {
   SelectedGradeName: string | null = null;
 
   constructor(
-    private http: HttpClient,
     private gradeService: GradeService,
     private subjectService: SubjectService,
     private router: Router,
@@ -40,7 +35,6 @@ export class Free implements OnInit {
     this.loadSubjects();
   }
 
-  // Load all subjects
   loadSubjects(): void {
     this.subjectService.getAllSubjects().subscribe({
       next: data => this.subjects = data,
@@ -51,18 +45,28 @@ export class Free implements OnInit {
   onSubjectChange(): void {
     this.grades = [];
 
-    this.gradeService.getGradeBySubjectId(this.selectedSubjectId).subscribe({
-      next: res => this.grades = res,
-      error: err => console.error(err)
-    });
+    // ✅ هنا selectedSubjectId بقى number فعلاً بسبب [ngValue]
+    const selectedSubject = this.subjects.find(s => s.id === this.selectedSubjectId);
+
+    if (selectedSubject) {
+      // نخزن الاسم
+      sessionStorage.setItem('selectedSubject', selectedSubject.subjectName);
+      // ولو حبيت في المستقبل تخزن الـ id:
+      sessionStorage.setItem('selectedSubjectId', String(this.selectedSubjectId));
+    }
+
+    if (this.selectedSubjectId && this.selectedSubjectId !== 0) {
+      this.gradeService.getGradeBySubjectId(this.selectedSubjectId).subscribe({
+        next: res => this.grades = res,
+        error: err => console.error(err)
+      });
+    }
   }
 
-  
-   onSelectGrade(grade: GradeDTO) {
+  onSelectGrade(grade: GradeDTO) {
     this.gradeService.setGrade(grade);
     this.SelectedGradeName = grade.gradeName;
 
-    // حفظ الصف في sessionStorage لعرضه في ShowFreeMedia
     sessionStorage.setItem('selectedGrade', grade.gradeName);
 
     this.router.navigate(['ShowFreeMedia']);

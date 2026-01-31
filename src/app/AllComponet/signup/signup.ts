@@ -20,7 +20,7 @@ export class Signup {
   isLoading: boolean = false;
   showPassword = false;
   showConfirmPassword = false;
-  grades: GradeDTO[] = [];
+ grades: string[] = []; 
 
   RegisterForm: FormGroup = new FormGroup(
     {
@@ -77,15 +77,15 @@ parentPhone: new FormControl('', [
     this.location.back();
   }
   loadGrades(): void {
-    this.gradeService.GetAllGrade().subscribe(
-      (data: GradeDTO[]) => {
-        this.grades = data;
-      },
-      (error) => {
-        console.error('Error fetching grades:', error);
-      }
-    );
-  }
+  this.gradeService.getDistinctGrades().subscribe({
+    next: (data: string[]) => {
+      this. grades = data;
+    },
+    error: (error) => {
+      console.error('Error fetching grades:', error);
+    }
+  });
+}
 
   static passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
     const password = control.get('password')?.value;
@@ -152,8 +152,15 @@ parentPhone: new FormControl('', [
       },
       error: (err) => {
         this.isLoading = false;
-         
-        this.toaster.error( 'Registration failed');
+              const msg =
+       
+      
+        err?.error?.error 
+        'Failed to revoke access';
+
+        'Failed to ';
+         console.error('Registration error:',err );
+        this.toaster.error( 'Registration failed' ,msg );
       }
     });
   }

@@ -39,13 +39,16 @@ export enum FileFormatEnum {
   Png = 3,
 }
 export interface StudentAccessedMediaDTO {
+  id?: number;
   fileName: string;
   mediaType: string;
   fileFormat: string;
   duration?: number;
   previewUrl: string;
-  
+
+  localPdfUrl?: string; // ✅ add this
 }
+
 
 export interface AdemdMediaDTO {
   id:number;

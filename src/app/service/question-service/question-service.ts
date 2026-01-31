@@ -8,7 +8,7 @@ import { CreateQuestionChoicesDTO, HeaderQuestionDTO, QuestionChoicesDTO, Questi
 })
 export class QuestionService {
 
-  private baseUrl = 'https://api.biochemacademy.net/api/Question';
+  private baseUrl = 'http://localhost:5292/api/Question';
 
   constructor(private http: HttpClient) { }
 

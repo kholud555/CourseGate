@@ -1,65 +1,69 @@
 import { Component, OnInit } from '@angular/core';
-import { StudentService } from '../../service/Student/student-service';
-import { ToastrService } from 'ngx-toastr';
-import { StudentDto, StudentExamResultDTO } from '../../InterFace/student-dto';
-import { StudentExamService } from '../../service/student-exam';
 import { CommonModule } from '@angular/common';
+import { ToastrService } from 'ngx-toastr';
+
+import { StudentService } from '../../service/Student/student-service';
+import { StudentExamService } from '../../service/student-exam';
+import { StudentDto } from '../../InterFace/student-dto';
+import { StudentMyExamResultDTO } from '../../InterFace/exam-dto';
 
 @Component({
   selector: 'app-student-result',
+  standalone: true,
   imports: [CommonModule],
   templateUrl: './student-result.html',
-  styleUrls: ['./student-result.css']  // fixed
+  styleUrls: ['./student-result.css']
 })
 export class StudentResult implements OnInit {
-  
+
   SelectedStudent: StudentDto | null = null;
   studentId: number | null = null;
-  studentResults: any;
-  loading: boolean = false;
+
+  // ✅ لازم تتعرف Array من الأول
+  studentResults: StudentMyExamResultDTO[] = [];
+
+  loading = false;
 
   constructor(
-    private Service: StudentExamService,
+    private service: StudentExamService,
     private toast: ToastrService,
-    private student:StudentService,
+    private studentService: StudentService
   ) {}
 
   ngOnInit(): void {
-  //  this.SelectedStudent = this.getFromSession<StudentDto>('selectedStudent');
-if (!this.SelectedStudent) {
-      this.SelectedStudent = this.student.getStudent();
-     // if (this.SelectedStudent) this.saveToSession('selectedStudent', this.SelectedStudent);
-     console.log(this.SelectedStudent);
-    }
-    if (this.SelectedStudent) {
-      this.studentId = this.SelectedStudent.id;
-      this.fetchResults();
-    } else {
+    this.SelectedStudent = this.studentService.getStudent();
+
+    if (!this.SelectedStudent) {
       this.toast.error('No student selected');
+      return;
     }
+
+    this.studentId = this.SelectedStudent.id;
+
+    // ✅ ضمان إضافي
+    this.studentResults = [];
+
+    this.fetchResults();
   }
 
-  
-
-  // getFromSession<T>(key: string): T | null {
-  //   const value = sessionStorage.getItem(key);
-  //   return value ? (JSON.parse(value) as T) : null;
-  // }
-
-  fetchResults() {
+  fetchResults(): void {
     if (!this.studentId) return;
 
     this.loading = true;
-    this.Service.getStudentResultForAdmin(this.studentId).subscribe({
-      next: res => {
-        console.log(res);
-        this.studentResults = res;
+
+    this.service.getStudentResultForAdmin(this.studentId).subscribe({
+      next: (res) => {
+        this.studentResults = Array.isArray(res) ? res : [];
         this.loading = false;
       },
-      error: err => {
-        console.error(err);
+      error: (err) => {
+        console.error('API Error:', err);
+
+        // ✅ أهم سطرين لمنع `.length` error
+        this.studentResults = [];
         this.loading = false;
-        this.toast.error('Failed to load student results');
+
+        this.toast.error(err?.error?.detail ?? 'Failed to load student results');
       }
     });
   }

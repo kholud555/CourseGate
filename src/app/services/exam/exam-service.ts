@@ -8,7 +8,7 @@ import { HttpClient } from '@angular/common/http';
 })
 export class ExamService {
   
-  private baseUrl = "https://api.biochemacademy.net/api/Exam";
+  private baseUrl = "http://localhost:5292/api/Exam";
 
   constructor(private http: HttpClient) {}
 

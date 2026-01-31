@@ -22,7 +22,7 @@
     <!-- Student Phone -->
     <div class="form-group">
       <label for="studentPhone">Student Phone Number</label>
-      <input type="text" id="studentPhone" placeholder="+968 9655 889" formControlName="phoneNumber" />
+      <input type="text" id="studentPhone" placeholder="+9689655889" formControlName="phoneNumber" />
       <div *ngIf="f['phoneNumber'].touched && f['phoneNumber'].invalid" class="error-message">
         Phone number is required and must be valid.
         Invalid number. Please enter an Omani number or egyption
@@ -32,7 +32,7 @@
     <!-- Parent Phone -->
     <div class="form-group">
       <label for="parentPhone">Parent Phone Number</label>
-      <input type="text" id="parentPhone" placeholder="+968 7999 111" formControlName="parentPhone" />
+      <input type="text" id="parentPhone" placeholder="+9687999111" formControlName="parentPhone" />
       <div *ngIf="f['parentPhone'].touched && f['parentPhone'].invalid" class="error-message">
         Parent phone is required and must be valid.
       Invalid number. Please enter an Omani number or egyption
@@ -43,14 +43,18 @@
       </div>
     </div>
 
-    <!-- Grade Dropdown -->
    <div class="form-group">
   <label for="grade">Grade</label>
   <select id="grade" formControlName="grade" (change)="onGradeChange($event)">
     <option value="" disabled selected>Select Grade</option>
-    <option *ngFor="let g of grades" [value]="g.gradeName">{{ g.gradeName }}</option>
+
+    <!-- ✅ g هنا string -->
+    <option *ngFor="let g of grades" [value]="g">
+      {{ g }}
+    </option>
   </select>
 </div>
+
 
 
 

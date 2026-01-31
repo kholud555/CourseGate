@@ -1,39 +1,91 @@
 <app-nav-bar></app-nav-bar>
-<div class="container mt-4">
-  <button class="back-btn" (click)="goBack()">← Back</button>
-  <h2 class="mb-4">Student Courses: {{ studentData.userName }}</h2>
- <h2 class="mb-4">Student grade {{ studentData.grade }}</h2>
 
-  <!-- Terms List -->
-  <div *ngFor="let term of terms" class="card mb-3 shadow-sm">
-    <div class="card-header  text-white d-flex justify-content-between align-items-center" 
-         style="cursor: pointer;" 
-         (click)="toggleTerm(term.id)">
+<div class="container mt-3">
+
+  <!-- عنوان الصفحة -->
+  <div class="mb-3">
+    <h3 class="mb-1">Courses Structure</h3>
+    <div class="text-muted">
+   <p> Student: <b>{{ studentData.userName }}</b></p>
+      Grade: <b>{{ gradeNameFromRoute || studentData.grade }}</b>
+    </div>
+  </div>
+
+  <!-- Dropdown اختيار المادة -->
+  <div class="mb-4" *ngIf="subjects?.length">
+    <label class="form-label">Choose Subject</label>
+    <select class="form-select"
+            [ngModel]="selectedSubjectId"
+            (ngModelChange)="onSubjectChange($event)">
+      <option [ngValue]="0">-- Select Subject --</option>
+
+      <option *ngFor="let s of subjects" [ngValue]="s.id">
+        {{ s.subjectName  }}
+      </option>
+    </select>
+  </div>
+
+  <!-- لو مفيش بيانات -->
+  <div *ngIf="structureTerms.length === 0" class="alert alert-info">
+    No structure found for this subject and grade.
+  </div>
+
+  <!-- عرض الترم -->
+  <div *ngFor="let term of structureTerms" class="term-card mb-3">
+
+    <!-- Term Header -->
+    <div class="term-header d-flex justify-content-between align-items-center"
+         style="cursor: pointer;"
+         (click)="toggleTerm(getTermKey(term))">
+      <h5 class="m-0">{{ term.termName }}</h5>
       <span>
-         {{ term.termOrder === 0 ? 'First Term' : 'Second Term' }}
+        {{ expandedTerms.has(getTermKey(term)) ? '▲' : '▼' }}
       </span>
-      <i class="bi" [ngClass]="{'bi-caret-down-fill': expandedTerms.has(term.id), 'bi-caret-right-fill': !expandedTerms.has(term.id)}"></i>
     </div>
 
-    <!-- Units -->
-    <div *ngIf="expandedTerms.has(term.id)" class="card-body bg-light">
-      <div *ngFor="let unit of getUnitsForTerm(term.id)" class="mb-2">
-        <div class="d-flex justify-content-between align-items-center p-2 border rounded" 
-             style="cursor: pointer; background-color: #e9ecef;" 
-             (click)="toggleUnit(unit.id)">
-          <span>{{ unit.title }}</span>
-          <i class="bi" [ngClass]="{'bi-caret-down-fill': expandedUnits.has(unit.id), 'bi-caret-right-fill': !expandedUnits.has(unit.id)}"></i>
+    <!-- Term Content -->
+    <div *ngIf="expandedTerms.has(getTermKey(term))" class="term-body mt-2">
+
+      <!-- عرض الوحدات -->
+      <div *ngFor="let unit of term.units" class="unit-card mb-2">
+
+        <!-- Unit Header -->
+        <div class="unit-header d-flex justify-content-between align-items-center"
+             style="cursor: pointer;"
+             (click)="toggleUnit(getUnitKey(unit))">
+          <div>{{ unit.unitName }}</div>
+          <span>
+            {{ expandedUnits.has(getUnitKey(unit)) ? '−' : '+' }}
+          </span>
         </div>
 
-        <!-- Lessons -->
-        <ul *ngIf="expandedUnits.has(unit.id)" class="list-group list-group-flush mt-1">
-          <li *ngFor="let lesson of getLessonsForUnit(unit.id)" class="list-group-item list-group-item-action"
-              style="cursor: pointer;" 
+        <!-- Unit Lessons -->
+        <ul *ngIf="expandedUnits.has(getUnitKey(unit))"
+            class="lessons-list mt-2">
+
+          <li *ngFor="let lesson of unit.lessons"
+              class="lesson-item"
+              style="cursor: pointer;"
               (click)="goToLesson(lesson)">
-            {{ lesson.title }}
+            <div class="lesson-title">
+              {{ lesson.title }}
+            </div>
+            <small class="text-muted" *ngIf="lesson.description">
+              {{ lesson.description }}
+            </small>
+          </li>
+
+          <li *ngIf="unit.lessons.length === 0" class="text-muted">
+            No lessons available.
           </li>
         </ul>
+
       </div>
     </div>
   </div>
+
+  <button class="btn btn-secondary mt-3" (click)="goBack()">
+    Back
+  </button>
+
 </div>

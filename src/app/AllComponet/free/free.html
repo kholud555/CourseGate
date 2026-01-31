@@ -14,6 +14,7 @@
     </div>
 
    <!-- Subject Selector -->
+<!-- Subject Selector -->
 <div class="subject-dropdown-wrapper mb-4">
   <div class="subject-label">Choose a subject</div>
 
@@ -27,14 +28,15 @@
             [(ngModel)]="selectedSubjectId"
             (change)="onSubjectChange()">
 
-      <option value="0" disabled>Select a subject</option>
+      <option [ngValue]="0" disabled>Select a subject</option>
 
-      <option *ngFor="let subject of subjects" [value]="subject.id">
+      <option *ngFor="let subject of subjects" [ngValue]="subject.id">
         {{ subject.subjectName }}
       </option>
     </select>
   </div>
 </div>
+
 
 
     <!-- Selected Subject Alert -->

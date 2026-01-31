@@ -11,8 +11,8 @@ import { QuestionsOfExamDTO } from '../../InterFace/exam-dto';
   providedIn: 'root'
 })
 export class StudentService {
-  //https://api.biochemacademy.net/api/Student/RegisterStudent
-  private BaseUrl="https://api.biochemacademy.net/api/Student";
+  //http://localhost:5292/api/Student/RegisterStudent
+  private BaseUrl="http://localhost:5292/api/Student";
   private UserName:string="";
  private  token=this.getToken();
   
@@ -89,7 +89,7 @@ IsStudent():boolean{
     }
   }
     GetStudentdIdByUserId(): Observable<number> {
-      //https://api.biochemacademy.net/api/Student/GetStudentdIdByUserId
+      //http://localhost:5292/api/Student/GetStudentdIdByUserId
     return this.http.get<number>(`${this.BaseUrl}/GetStudentdIdByUserId`);
   }
   RegistrationStudent(RegistertionData:Register) :Observable <any>{
@@ -99,7 +99,7 @@ IsStudent():boolean{
 
 
 loginStudent(loginData:Login) :Observable <any>{
-    return this.http.post("https://api.biochemacademy.net/api/Auth/login",loginData);
+    return this.http.post("http://localhost:5292/api/Auth/login",loginData);
 
   }
   getAllStudent():Observable<StudentDto[]>{

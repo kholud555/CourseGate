@@ -36,6 +36,7 @@
     "bootstrap-icons": "^1.13.1",
     "bootstrap-rtl": "^3.3.4",
     "mdb-angular-ui-kit": "^9.0.0",
+    "ngx-extended-pdf-viewer": "^25.6.1",
     "ngx-spinner": "^19.0.0",
     "ngx-toastr": "^19.1.0",
     "rxjs": "~7.8.0",

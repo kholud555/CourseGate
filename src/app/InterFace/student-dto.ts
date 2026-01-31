@@ -4,12 +4,16 @@ export interface StudentDto {
      email :  string,
      grade : string ,
      phoneNumber :  string ,
-     parentNumber :  string
+     parentNumber :  string,
+     // userId: number;  
 }
 export interface StudentExamResultDTO {
   examId: number;
-  examTitle: string;
+ id: number;
   score: number;
-  submittedAt: string; // أو Date
-  maxScore: number;
+  submittedAt: string;
+  examTitle: string;
+  studentId: number;
+  studentName: string;
 }
+ 

@@ -7,7 +7,7 @@ import { LessonForMediaDTO, MediaTypeEnum, FileFormatEnum } from '../InterFace/m
   providedIn: 'root',
 })
 export class UploadService {
-  private apiUrl = 'https://api.biochemacademy.net/api/media';
+  private apiUrl = 'http://localhost:5292/api/media';
 
   constructor(private http: HttpClient) {}
 

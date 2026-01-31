@@ -1,9 +1,10 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { SubmitExamDTO, StudentExamDTO, StudentExamResultDTO } from '../InterFace/student-exam';
+
+
 import { StudentService } from './Student/student-service';
-import { AdminStudentExamResult, ExamResultsDTO } from '../InterFace/exam-dto';
+import {  ExamResultsDTO, StudentExamDTO, SubmitExamDTO , AdminStudentExamResultDTO,StudentMyExamResultDTO } from '../InterFace/exam-dto';
 
 
 @Injectable({
@@ -11,7 +12,7 @@ import { AdminStudentExamResult, ExamResultsDTO } from '../InterFace/exam-dto';
 })
 export class StudentExamService {
 
-  private baseUrl = 'https://api.biochemacademy.net/api/StudentExams';
+  private baseUrl = 'http://localhost:5292/api/StudentExams';
 
   constructor(private http: HttpClient, private authService: StudentService) {}
 
@@ -23,14 +24,20 @@ export class StudentExamService {
     });
   }
 
-   getAllStudentResults(): Observable<AdminStudentExamResult[]> {
-    return this.http.get<AdminStudentExamResult[]>(`${this.baseUrl}/GetAllStudentResults`);
-  }
-getStudentResultForAdmin(studentId: number): Observable<StudentExamResultDTO[]> {
-  return this.http.get<StudentExamResultDTO[]>(
-    `https://api.biochemacademy.net/api/StudentExams/GetStudentResultForAdmin?studentId=${studentId}`
+   getAllStudentResults(): Observable<AdminStudentExamResultDTO[]> {
+  return this.http.get<AdminStudentExamResultDTO[]>(
+    `${this.baseUrl}/GetAllStudentResults`,
+    { headers: this.getAuthHeaders() }
   );
 }
+
+getStudentResultForAdmin(studentId: number): Observable<StudentMyExamResultDTO[]> {
+  return this.http.get<StudentMyExamResultDTO[]>(
+    `${this.baseUrl}/GetStudentResultForAdmin?studentId=${studentId}`,
+    { headers: this.getAuthHeaders() }
+  );
+}
+
 
 
 
@@ -42,15 +49,15 @@ getStudentResultForAdmin(studentId: number): Observable<StudentExamResultDTO[]> 
   }
 
   // ✅ Get logged-in student results
-  getMyResults(): Observable<StudentExamResultDTO[]> {
-    return this.http.get<StudentExamResultDTO[]>(`${this.baseUrl}/myresults`, {
+  getMyResults(): Observable<StudentMyExamResultDTO[]> {
+    return this.http.get<StudentMyExamResultDTO[]>(`${this.baseUrl}/myresults`, {
       headers: this.getAuthHeaders()
     });
   }
 
   // ✅ Admin: Get results of specific student
-  getStudentResults(studentId: number): Observable<StudentExamResultDTO[]> {
-    return this.http.get<StudentExamResultDTO[]>(`${this.baseUrl}/${studentId}`, {
+  getStudentResults(studentId: number): Observable<StudentMyExamResultDTO[]> {
+    return this.http.get<StudentMyExamResultDTO[]>(`${this.baseUrl}/${studentId}`, {
       headers: this.getAuthHeaders()
     });
   }

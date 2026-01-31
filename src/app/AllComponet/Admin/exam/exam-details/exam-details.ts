@@ -1,19 +1,20 @@
+// exam-details.ts (FULL) ✅
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
 
 import {
   ExamDetailsDTO,
   QuestionsOfExamDTO,
   ChoicesOfQuestionDTO,
-  ExamResultsDTO
+  ExamResultsDTO,
+  ExamTypeEnum
 } from '../../../../InterFace/exam-dto';
 
 import { ExamService } from '../../../../services/exam/exam-service';
 import { QuestionService } from '../../../../service/question-service/question-service';
 import { Router } from '@angular/router';
 import { Location } from '@angular/common';
-import { StudentExamService } from '../../../../service/student-exam';
 
 @Component({
   selector: 'app-exam-details',
@@ -25,12 +26,13 @@ export class ExamDetails implements OnInit {
 
   examId: number | null = null;
   examDetails: ExamDetailsDTO | null = null;
-  questions: QuestionsOfExamDTO[] = [];
+
+  // هنستقبلها كـ any عشان نقدر نقرا camelCase + PascalCase بدون مشاكل
+  questions: any[] = [];
 
   loading: boolean = true;
   examResults: ExamResultsDTO | null = null;
 
-  // Add Question Control
   showAddForm = false;
   addedQuestion: any = null;
   selectedTFAnswer: boolean | null = null;
@@ -42,27 +44,18 @@ export class ExamDetails implements OnInit {
     { choiceText: '', isCorrect: false }
   ];
 
-  questionForm: any;
+  questionForm!: FormGroup;
 
   constructor(
     private examService: ExamService,
     private router: Router,
     private location: Location,
     private questionService: QuestionService,
-    private fb: FormBuilder,
-  
+    private fb: FormBuilder
   ) {}
 
   ngOnInit(): void {
-
     this.examId = Number(sessionStorage.getItem("examId"));
-
-    this.questionForm = this.fb.group({
-      questionHeader: [''],
-      mark: [1],
-      type: [0],
-      examId: [this.examId]
-    });
 
     if (!this.examId) {
       console.error("❌ No examId found in sessionStorage");
@@ -70,66 +63,120 @@ export class ExamDetails implements OnInit {
       return;
     }
 
+    // ✅ الفورم PascalCase لأن CreateQuestionDTO في الباك PascalCase
+    this.questionForm = this.fb.group({
+      QuestionHeader: ['', Validators.required],
+      Mark: [1, [Validators.required, Validators.min(1)]],
+      Type: [ExamTypeEnum.ChoiceType, Validators.required],
+      ExamId: [this.examId, Validators.required]
+    });
+
     this.loadExamDetails();
   }
 
   loadExamDetails() {
-
     this.examService.getExamById(this.examId!).subscribe({
-      next: exam => {
+      next: (exam: any) => {
         this.examDetails = exam;
         this.loading = false;
-      }
+      },
+      error: () => (this.loading = false)
     });
 
     this.examService.getExamQuestions(this.examId!).subscribe({
-      next: questions => {
-        this.questions = questions;
+      next: (questions: any[]) => {
+        this.questions = questions || [];
+      },
+      error: () => {
+        this.questions = [];
       }
     });
   }
 
+  // =========================
+  // ✅ Helpers (camelCase + PascalCase)
+  // =========================
+  getQuestionId(q: any): number {
+    return Number(q?.Id ?? q?.id ?? 0);
+  }
+
+  getQuestionHeader(q: any): string {
+    return q?.QuestionHeader ?? q?.questionHeader ?? '';
+  }
+
+  getQuestionMark(q: any): number {
+    return Number(q?.Mark ?? q?.mark ?? 0);
+  }
+
+  getChoices(q: any): any[] {
+    return q?.ChoicesOfQuestion ?? q?.choicesOfQuestion ?? [];
+  }
+
+  getChoiceText(c: any): string {
+    return c?.ChoiceText ?? c?.choiceText ?? '';
+  }
+
+  getIsCorrect(c: any): boolean {
+    return (c?.IsCorrect ?? c?.isCorrect) === true;
+  }
+
+  getCorrectAnswer(choices: any[]) {
+    const correct = choices?.find(c => this.getIsCorrect(c));
+    return correct ? this.getChoiceText(correct) : "No correct answer";
+  }
+
+  // =========================
+  // Add Question
+  // =========================
   setTFAnswer(val: boolean) {
     this.selectedTFAnswer = val;
   }
 
   addQuestionHeader() {
+    if (this.questionForm.invalid) return;
+
     const dto = {
       ...this.questionForm.value,
-      examId: this.examId,
-      type: Number(this.questionForm.value.type)
+      ExamId: this.examId,
+      Type: Number(this.questionForm.value.Type)
     };
 
-    this.questionService.addQuestionHeader(dto).subscribe(res => {
+    this.questionService.addQuestionHeader(dto).subscribe({
+      next: (res: any) => {
+        this.addedQuestion = res;
 
-      this.addedQuestion = res;
+        // ✅ TRUE / FALSE
+        if (dto.Type === ExamTypeEnum.TrueFalseType) {
+          if (this.selectedTFAnswer === null) return;
 
-      // TRUE / FALSE
-      if (dto.type === 1) {
+          // ✅ ChoicesOfQuestionDTO في الباك: ChoiceText / IsCorrect / QuestionId
+          const trueDto = {
+            ChoiceText: 'True',
+            IsCorrect: this.selectedTFAnswer === true,
+            QuestionId: Number(res?.Id ?? res?.id)
+          };
 
-        let trueDto = {
-          choiceText: 'True',
-          isCorrect: this.selectedTFAnswer === true,
-          questionId: Number(res.id)
-        };
+          const falseDto = {
+            ChoiceText: 'False',
+            IsCorrect: this.selectedTFAnswer === false,
+            QuestionId: Number(res?.Id ?? res?.id)
+          };
 
-        let falseDto = {
-          choiceText: 'False',
-          isCorrect: this.selectedTFAnswer === false,
-          questionId: Number(res.id)
-        };
-
-        this.questionService.addQuestionChoice(trueDto).subscribe(() => {
-          this.questionService.addQuestionChoice(falseDto).subscribe(() => {
-            this.loadExamDetails();
-            this.showAddForm = false;
+          this.questionService.addQuestionChoice(trueDto).subscribe(() => {
+            this.questionService.addQuestionChoice(falseDto).subscribe(() => {
+              this.loadExamDetails();
+              this.resetAddForm();
+            });
           });
-        });
 
-        return;
+          return;
+        }
+
+        // ✅ MCQ: هنسيب الفورم مفتوح لاختيار 4 إجابات
+      },
+      error: (err) => {
+        console.error(err);
       }
-
-      // MCQ → Show 4 choices input
     });
   }
 
@@ -138,22 +185,33 @@ export class ExamDetails implements OnInit {
   }
 
   submitAllChoices() {
-    const id = Number(this.addedQuestion.id);
+    if (!this.addedQuestion) return;
 
-    let requests = 0;
+    const questionId = Number(this.addedQuestion?.Id ?? this.addedQuestion?.id);
+
+    // validate 4 choices
+    if (this.mcqChoices.some(c => !c.choiceText || !c.choiceText.trim())) return;
+
+    // validate one correct
+    if (!this.mcqChoices.some(c => c.isCorrect)) return;
+
+    let done = 0;
 
     for (let c of this.mcqChoices) {
+      // ✅ send PascalCase payload to backend
       this.questionService.addQuestionChoice({
-        choiceText: c.choiceText,
-        isCorrect: c.isCorrect,
-        questionId: id
-      }).subscribe(() => {
-        requests++;
-
-        if (requests === 4) {
-          this.loadExamDetails();
-          this.resetAddForm();
-        }
+        ChoiceText: c.choiceText,
+        IsCorrect: c.isCorrect,
+        QuestionId: questionId
+      }).subscribe({
+        next: () => {
+          done++;
+          if (done === 4) {
+            this.loadExamDetails();
+            this.resetAddForm();
+          }
+        },
+        error: (err) => console.error(err)
       });
     }
   }
@@ -168,28 +226,27 @@ export class ExamDetails implements OnInit {
 
     this.addedQuestion = null;
     this.showAddForm = false;
-  }
+    this.selectedTFAnswer = null;
 
-  
-  deleteQuestion(questionId: number) {
-    
-    this.questionService.deleteQuestion(questionId).subscribe({
-      next: () => {
-        this.questions = this.questions.filter(q => q.id!== questionId);
-      }
+    // ✅ keep examId for adding next questions
+    this.questionForm.reset({
+      QuestionHeader: '',
+      Mark: 1,
+      Type: ExamTypeEnum.ChoiceType,
+      ExamId: this.examId
     });
   }
 
-  getCorrectAnswer(choices: ChoicesOfQuestionDTO[]) {
-    const correct = choices?.find(c => c.isCorrect);
-    return correct ? correct.choiceText : "No correct answer";
+  deleteQuestion(questionId: number) {
+    this.questionService.deleteQuestion(questionId).subscribe({
+      next: () => {
+        this.questions = this.questions.filter(q => this.getQuestionId(q) !== questionId);
+      },
+      error: (err) => console.error(err)
+    });
   }
- 
+
   goBack() {
     this.location.back();
   }
-
-
-  
-  
 }

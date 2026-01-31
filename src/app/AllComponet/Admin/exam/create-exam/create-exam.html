@@ -1,86 +1,86 @@
+<!-- create-exam.html -->
 <div class="container-fluid py-4">
 
   <div class="card shadow-sm mb-4 border-0 rounded-3">
-  <div class="card-header bg-gradient text-white py-3">
-    <h5 class="mb-0"><i class="bi bi-funnel-fill me-2"></i>Select Exam Context</h5>
-  </div>
+    <div class="card-header bg-gradient text-white py-3">
+      <h5 class="mb-0"><i class="bi bi-funnel-fill me-2"></i>Select Exam Context</h5>
+    </div>
 
-  <div class="card-body p-4">
-    <div class="row g-4">
+    <div class="card-body p-4">
+      <div class="row g-4">
 
-      <!-- SUBJECT -->
-      <div class="col-md-6 col-lg-3">
-        <label class="form-label fw-semibold text-secondary">
-          <i class="bi bi-bookmark-fill me-1"></i>Subject
-        </label>
-        <select class="form-select form-select-lg" (change)="onSubjectChange($event)">
-          <option [value]="0">Choose Subject</option>
-          <option *ngFor="let sub of subjects" [value]="sub.id">
-            {{ sub.subjectName }}
-          </option>
-        </select>
+        <!-- SUBJECT -->
+        <div class="col-md-6 col-lg-3">
+          <label class="form-label fw-semibold text-secondary">
+            <i class="bi bi-bookmark-fill me-1"></i>Subject
+          </label>
+          <select class="form-select form-select-lg" (change)="onSubjectChange($event)">
+            <option [value]="0">Choose Subject</option>
+            <option *ngFor="let sub of subjects" [value]="sub.id">
+              {{ sub.subjectName }}
+            </option>
+          </select>
+        </div>
+
+        <!-- GRADE -->
+        <div class="col-md-6 col-lg-3">
+          <label class="form-label fw-semibold text-secondary">
+            <i class="bi bi-mortarboard-fill me-1"></i>Grade
+          </label>
+          <select class="form-select form-select-lg" (change)="onGradeChange($event)"
+                  [disabled]="grades.length === 0">
+            <option [value]="0">Choose Grade</option>
+            <option *ngFor="let grade of grades" [value]="grade.id">
+              {{ grade.gradeName }}
+            </option>
+          </select>
+        </div>
+
+        <!-- TERM -->
+        <div class="col-md-6 col-lg-3">
+          <label class="form-label fw-semibold text-secondary">
+            <i class="bi bi-calendar3 me-1"></i>Term
+          </label>
+          <select class="form-select form-select-lg" (change)="onTermChange($event)"
+                  [disabled]="!selectedGradeId">
+            <option [value]="null">Choose Term</option>
+            <option *ngFor="let term of terms" [value]="term.id">
+              {{ term.termOrder === 0 ? 'First Term' : 'Second Term' }}
+            </option>
+          </select>
+        </div>
+
+        <!-- UNIT -->
+        <div class="col-md-6 col-lg-3">
+          <label class="form-label fw-semibold text-secondary">
+            <i class="bi bi-grid-3x3-gap-fill me-1"></i>Unit
+          </label>
+          <select class="form-select form-select-lg" (change)="onUnitChange($event)"
+                  [disabled]="!selectedTermId">
+            <option [value]="null">Choose Unit</option>
+            <option *ngFor="let unit of units" [value]="unit.id">
+              {{ unit.title }}
+            </option>
+          </select>
+        </div>
+
+        <!-- LESSON -->
+        <div class="col-md-6 col-lg-3">
+          <label class="form-label fw-semibold text-secondary">
+            <i class="bi bi-journal-text me-1"></i>Lesson
+          </label>
+          <select class="form-select form-select-lg" (change)="onLessonChange($event)"
+                  [disabled]="!selectedUnitId">
+            <option [value]="null">Choose Lesson</option>
+            <option *ngFor="let lesson of lessons" [value]="lesson.id">
+              {{ lesson.title }}
+            </option>
+          </select>
+        </div>
+
       </div>
-
-      <!-- GRADE -->
-      <div class="col-md-6 col-lg-3">
-        <label class="form-label fw-semibold text-secondary">
-          <i class="bi bi-mortarboard-fill me-1"></i>Grade
-        </label>
-        <select class="form-select form-select-lg" (change)="onGradeChange($event)"
-                [disabled]="grades.length === 0">
-          <option [value]="0">Choose Grade</option>
-          <option *ngFor="let grade of grades" [value]="grade.id">
-            {{ grade.gradeName }}
-          </option>
-        </select>
-      </div>
-
-      <!-- TERM -->
-      <div class="col-md-6 col-lg-3">
-        <label class="form-label fw-semibold text-secondary">
-          <i class="bi bi-calendar3 me-1"></i>Term
-        </label>
-        <select class="form-select form-select-lg" (change)="onTermChange($event)"
-                [disabled]="!selectedGradeId">
-          <option [value]="null">Choose Term</option>
-          <option *ngFor="let term of terms" [value]="term.id">
-            {{ term.termOrder === 0 ? 'First Term' : 'Second Term' }}
-          </option>
-        </select>
-      </div>
-
-      <!-- UNIT -->
-      <div class="col-md-6 col-lg-3">
-        <label class="form-label fw-semibold text-secondary">
-          <i class="bi bi-grid-3x3-gap-fill me-1"></i>Unit
-        </label>
-        <select class="form-select form-select-lg" (change)="onUnitChange($event)"
-                [disabled]="!selectedTermId">
-          <option [value]="null">Choose Unit</option>
-          <option *ngFor="let unit of units" [value]="unit.id">
-            {{ unit.title }}
-          </option>
-        </select>
-      </div>
-
-      <!-- LESSON -->
-      <div class="col-md-6 col-lg-3">
-        <label class="form-label fw-semibold text-secondary">
-          <i class="bi bi-journal-text me-1"></i>Lesson
-        </label>
-        <select class="form-select form-select-lg" (change)="onLessonChange($event)"
-                [disabled]="!selectedUnitId">
-          <option [value]="null">Choose Lesson</option>
-          <option *ngFor="let lesson of lessons" [value]="lesson.id">
-            {{ lesson.title }}
-          </option>
-        </select>
-      </div>
-
     </div>
   </div>
-</div>
-
 
   <!-- Action Buttons -->
   <div class="text-center mb-4">
@@ -122,7 +122,7 @@
 
           </div>
 
-          <button type="submit  " class="btn btn-lg w-100 mt-4  btn btn-primary">
+          <button type="submit" class="btn btn-lg w-100 mt-4 btn btn-primary">
             <i class="bi bi-check-circle me-2"></i>Create Exam
           </button>
         </form>
@@ -144,21 +144,21 @@
               <label class="form-label fw-semibold">
                 <i class="bi bi-chat-square-text me-1"></i>Question Text
               </label>
-              <input type="text" class="form-control form-control-lg" formControlName="questionHeader" placeholder="Enter question...">
+              <input type="text" class="form-control form-control-lg" formControlName="QuestionHeader" placeholder="Enter question...">
             </div>
 
             <div class="col-md-3">
               <label class="form-label fw-semibold">
                 <i class="bi bi-star-fill me-1"></i>Mark
               </label>
-              <input type="number" class="form-control form-control-lg" formControlName="mark" min="1">
+              <input type="number" class="form-control form-control-lg" formControlName="Mark" min="1">
             </div>
 
             <div class="col-md-3">
               <label class="form-label fw-semibold">
                 <i class="bi bi-list-check me-1"></i>Question Type
               </label>
-              <select class="form-select form-select-lg" formControlName="type">
+              <select class="form-select form-select-lg" formControlName="Type">
                 <option [value]="0">Multiple Choice (4 options)</option>
                 <option [value]="1">True / False</option>
               </select>
@@ -167,7 +167,7 @@
           </div>
 
           <!-- TRUE / FALSE Correct Answer Selector -->
-          <div *ngIf="questionForm.value.type == 1" class="mt-4 p-3 border rounded bg-light shadow-sm">
+          <div *ngIf="questionForm.value.Type == 1" class="mt-4 p-3 border rounded bg-light shadow-sm">
             <label class="fw-bold mb-2 d-block">
               <i class="bi bi-toggle-on text-primary me-1"></i>
               Select Correct Answer (True / False)
@@ -195,17 +195,16 @@
     </div>
 
     <!-- MCQ Choices Section -->
-    <div *ngIf="addedQuestion && addedQuestion.type === 0" class="card shadow-sm rounded-3 border-0 mb-4">
+    <div *ngIf="addedQuestion && ((addedQuestion.Type ?? addedQuestion.type) === 0)" class="card shadow-sm rounded-3 border-0 mb-4">
       <div class="card-header bg-warning py-3">
         <h5 class="mb-0">
           <i class="bi bi-check2-square me-2"></i>Add 4 Choices for:
-          <strong>{{ addedQuestion.questionHeader }}</strong>
+          <strong>{{ addedQuestion.QuestionHeader ?? addedQuestion.questionHeader }}</strong>
         </h5>
         <small class="text-muted">Enter 4 choices and select only ONE as the correct answer.</small>
       </div>
 
       <div class="card-body p-4">
-
         <form (ngSubmit)="submitAllChoices()">
 
           <div class="row g-4" *ngFor="let c of mcqChoices; let i = index">
@@ -214,14 +213,15 @@
               <label class="form-label fw-semibold">
                 <i class="bi bi-ui-checks me-1"></i>Choice {{ i + 1 }}
               </label>
-              <input type="text" class="form-control form-control-lg" [(ngModel)]="mcqChoices[i].choiceText"
+              <input type="text" class="form-control form-control-lg"
+                     [(ngModel)]="mcqChoices[i].choiceText"
                      name="choice{{ i }}" placeholder="Enter choice text..." required>
             </div>
 
             <div class="col-md-3 d-flex align-items-end">
               <div class="form-check mt-4">
                 <input class="form-check-input" type="radio"
-                       name="correctChoice{{ addedQuestion?.id }}"
+                       name="correctChoice"
                        (change)="setCorrect(i)"
                        [checked]="mcqChoices[i].isCorrect"
                        style="transform: scale(1.25); margin-right: 10px;">
@@ -258,13 +258,11 @@
       </div>
 
       <div class="card-body p-4">
-
         <div class="row g-3">
 
           <div class="col-md-6 col-lg-4" *ngFor="let exam of exams">
             <div class="card h-100 border-0 shadow-sm hover-card">
               <div class="card-body">
-
                 <h5 class="card-title text-primary">
                   <i class="bi bi-file-text me-2"></i>{{ exam.title }}
                 </h5>
@@ -272,9 +270,7 @@
                 <p class="card-text text-muted">{{ exam.description }}</p>
 
                 <div class="d-flex justify-content-between align-items-center mt-3">
-                  <span class="badge bg-primary" (click)="viewExamDetails(exam.id)" >View Details</span>
-               
-              
+                  <span class="badge bg-primary" (click)="viewExamDetails(exam.id)">View Details</span>
                   <span class="badge bg-danger" (click)="deleteExam(exam.id)">Delete</span>
                 </div>
 
@@ -286,16 +282,11 @@
             <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
             <h4 class="text-muted mt-3">No exams found</h4>
             <p class="text-secondary">Create your first exam to get started</p>
- 
-
-
-
-</div>
-
+          </div>
 
         </div>
-
       </div>
+
     </div>
   </div>
 

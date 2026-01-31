@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { StudentService } from '../../service/Student/student-service';
 import { ToastrService } from 'ngx-toastr';
 import { FormsModule } from '@angular/forms';
@@ -10,21 +10,21 @@ import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-user-profile',
-  imports: [RouterLink, FormsModule ,CommonModule],
+  imports: [RouterLink, FormsModule, CommonModule],
   templateUrl: './user-profile.html',
   styleUrls: ['./user-profile.css']
 })
 export class UserProfile implements OnInit {
+
   studentData: Profile = {
     userName: "",
     email: "",
     grade: "",
     phoneNumber: "",
-    parentNumber: ""
+    parentNumber: ""   // هنسيبه هنا عادي عشان الفورم
   };
 
   grades: GradeDTO[] = [];
-  selectedGradeName: string = "";
 
   constructor(
     private studentService: StudentService,
@@ -39,47 +39,40 @@ export class UserProfile implements OnInit {
 
   loadGrades(): void {
     this.gradeService.GetAllGrade().subscribe({
-      next: (data: GradeDTO[]) => {
-        this.grades = data;
-      },
-      error: (err) => {
-        console.error('Error fetching grades:', err);
-      }
+      next: (data: GradeDTO[]) => this.grades = data,
+      error: (err) => console.error('Error fetching grades:', err)
     });
   }
-
 
   loadProfile(): void {
     this.studentService.getStudentProfile().subscribe({
       next: (res) => {
         this.studentData = res;
-       
-      if (this.grades.length > 0) {
+
+        // لو السيرفر بيرجع grade كنص
         const match = this.grades.find(g => g.gradeName === res.grade);
-        this.studentData.grade = match ? match.gradeName : '';
-      }
-       
+        this.studentData.grade = match ? match.gradeName : res.grade || '';
       },
-      error: (err) => {
-        console.error('Error loading profile', err);
-      }
+      error: (err) => console.error('Error loading profile', err)
     });
   }
 
-  onGradeChange(event: Event) {
-    const selectElement = event.target as HTMLSelectElement;
-    this.selectedGradeName = selectElement.value;
-    this.studentData.grade = this.selectedGradeName;
-  }
-
   updateProfile(): void {
-    this.studentService.UpdateStudentProfile(this.studentData).subscribe({
-      next: () => {
-        this.toast.success('Profile updated successfully!');
-      },
+
+    // ✅ اعملي payload بالأسامي اللي السيرفر مستنيها
+    const payload = {
+      userName: this.studentData.userName,
+      phoneNumber: this.studentData.phoneNumber,
+      parentPhone: this.studentData.parentNumber,  // ✅ الاسم الصح للسيرفر
+      grade: this.studentData.grade
+      // email غالبًا ممنوع يتبعت لأنه readonly
+    };
+
+    this.studentService.UpdateStudentProfile(payload).subscribe({
+      next: () => this.toast.success('Profile updated successfully!'),
       error: (err) => {
         this.toast.error('Error updating profile');
-        console.error(err);
+        console.error('Update error:', err?.error);
       }
     });
   }

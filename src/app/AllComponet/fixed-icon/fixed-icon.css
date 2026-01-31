@@ -1,0 +1,35 @@
+html, body {
+  overflow-x: hidden;
+}
+
+.whatsapp-btn {
+  position: fixed;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  left: calc(20px + env(safe-area-inset-left));
+  z-index: 99999;
+  cursor: pointer;
+}
+
+.whatsapp-btn img {
+  width: 85px;
+  height: 85px;
+  border-radius: 50%;
+  transition: 0.3s;
+  animation: glow 1.5s infinite ease-in-out;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+}
+
+.whatsapp-btn img:hover {
+  transform: scale(1.25);
+}
+
+.whatsapp-btn img:active {
+  transform: scale(1.1);
+}
+
+@media (max-width: 768px) {
+  .whatsapp-btn img {
+    width: 70px;
+    height: 70px;
+  }
+}

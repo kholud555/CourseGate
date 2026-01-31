@@ -1,78 +1,117 @@
 <app-nav-bar></app-nav-bar>
-<div class="free-content-container">
 
-  <!-- Header -->
+<div class="free-content-container">
+  <button class="btn-primary btn" (click)="goBack()">← Back</button>
+
   <div class="content-header">
     <h1 class="main-title">Free Content</h1>
     <p class="subtitle">Explore Available Educational Materials</p>
   </div>
 
-  <!-- Loader -->
   <div *ngIf="loading" class="loader-container">
     <div class="spinner"></div>
     <p class="loading-text">Loading content...</p>
   </div>
 
-  <!-- Main Content -->
   <div *ngIf="!loading">
 
-    <!-- عرض الدروس فقط إذا لم يتم اختيار درس -->
+    <!-- Lessons Grid -->
     <div *ngIf="!selectedLesson" class="cards-grid">
-
-      <!-- لا يوجد محتوى -->
       <div *ngIf="freeContents.length === 0" class="no-content">
         <p>No content available for this grade.</p>
       </div>
 
-      <!-- قائمة الدروس -->
-      <div class="card-wrapper" *ngFor="let item of freeContents" 
+      <div class="card-wrapper"
+           *ngFor="let item of freeContents"
            (click)="selectLesson(item)">
         <div class="content-card">
           <div class="card-header-section">
             <div class="grade-badge">
-              <span>lesson : {{ item.lessonName }}</span>
+              <span>Lesson : {{ item.lessonName }}</span>
             </div>
           </div>
           <div class="card-details">
-            <span>term : {{ item.term=="0" ? "first term" : "second term" }}</span>
-            <span>unit : {{ item.unitName }}</span>
+            <span>Term : {{ item.term }}</span>
+            <span>Unit : {{ item.unitName }}</span>
           </div>
         </div>
       </div>
-
     </div>
 
-   <!-- عرض الفيديوهات بعد اختيار درس -->
-<div *ngIf="selectedLesson" class="videos-grid" (contextmenu)="$event.preventDefault()">
-  <button (click)="backToLessons()" class="btn-primary btn">← Back to Lessons</button>
+    <!-- Media Grid -->
+    <div *ngIf="selectedLesson" class="videos-grid">
 
-  <div class="videos-row">
-    <div class="video-card media-card" *ngFor="let media of selectedLesson.mediaOfFreeLesson">
+      <div class="lesson-header">
+        <h2 class="lesson-title">
+          {{ selectedLesson.lessonName }} - Free Media
+        </h2>
+        <p class="lesson-subtitle">
+          Term: {{ selectedLesson.term }}, Unit: {{ selectedLesson.unitName }}
+        </p>
+        <button (click)="backToLessons()" class="btn-primary btn">
+          ← Back to Lessons
+        </button>
+      </div>
 
-      <h3>{{ media.fileName }}</h3>
+      <div class="videos-row">
+        <div class="video-card media-card"
+             *ngFor="let media of selectedLesson.mediaOfFreeLesson"
+             [ngClass]="{ 'pdf-full-row': media.mediaType === 'Pdf' }">
 
-      <!-- فيديو -->
-      <video *ngIf="media.mediaType=='Video'" class="media-content" controls
-             controlsList="nodownload  noremoteplayback"
-             (contextmenu)="$event.preventDefault()"
-             (dragstart)="$event.preventDefault()">
-        <source [src]="media.previewUrl" type="video/mp4">
-        Your browser does not support HTML video.
-      </video>
+          <h3>{{ media.fileName }}</h3>
 
-      <!-- PDF -->
-      <iframe *ngIf="media.mediaType=='Pdf'" class="media-content" [src]="media.previewUrl"
-              (contextmenu)="$event.preventDefault()"
-              (dragstart)="$event.preventDefault()"></iframe>
+          <div class="media-body">
 
-      <!-- صورة -->
-      <img *ngIf="media.mediaType=='Image'" class="media-content" [src]="media.previewUrl"
-           (contextmenu)="$event.preventDefault()"
-           (dragstart)="$event.preventDefault()" />
-          
-    </div>
-  </div>
-</div>
+            <!-- Video -->
+            <video *ngIf="media.mediaType === 'Video'"
+                   class="media-content"
+                   controls
+                   controlsList="nodownload noremoteplayback"
+                   (contextmenu)="$event.preventDefault()"
+                   (dragstart)="$event.preventDefault()">
+              <source [src]="media.previewUrl" type="video/mp4">
+              Your browser does not support HTML video.
+            </video>
+
+            <!-- Image -->
+            <img *ngIf="media.mediaType === 'Image'"
+                 class="media-content"
+                 [src]="media.previewUrl"
+                 (contextmenu)="$event.preventDefault()"
+                 (dragstart)="$event.preventDefault()" />
+
+            <!-- PDF -->
+           <div *ngIf="isPdf(media)" class="pdf-box">
+          <div class="pdf-header">
+            <div class="pdf-meta">
+              <span class="pdf-badge">PDF</span>
+              <span class="pdf-name" [title]="media.fileName">{{ media.fileName }}</span>
+            </div>
+
+            <button class="pdf-toggle-btn" (click)="togglePdf(media)">
+              <span class="pdf-toggle-icon">{{ isPdfOpened(media) ? '✕' : '📄' }}</span>
+              {{ isPdfOpened(media) ? 'Close' : 'Open' }}
+            </button>
+          </div>
+
+          <div *ngIf="isPdfOpened(media)" class="pdf-viewer-wrap">
+            <ngx-extended-pdf-viewer
+              [src]="getPdfSrc(media)"
+              height="60vh"
+              useBrowserLocale="true"
+              [textLayer]="true"
+              [showDownloadButton]="false"
+              [showOpenFileButton]="false"
+              [showPrintButton]="false"
+              (contextmenu)="$event.preventDefault()">
+            </ngx-extended-pdf-viewer>
+          </div>
+        </div>
+
+          </div> <!-- media-body -->
+        </div> <!-- card -->
+      </div> <!-- videos-row -->
+    </div> <!-- videos-grid -->
 
   </div>
 </div>

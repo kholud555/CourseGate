@@ -8,7 +8,7 @@ import { CreatrGradedTO, GradeDTO } from '../InterFace/grade-dto';
 })
 export class GradeService {
 
-  private BaseUrl = `https://api.biochemacademy.net/api/Grade`;
+  private BaseUrl = `http://localhost:5292/api/Grade`;
 
   constructor(private http: HttpClient) {}
 
@@ -64,4 +64,13 @@ export class GradeService {
     const stored = sessionStorage.getItem('selectedGrade');
     return stored ? JSON.parse(stored) : null;
   }
+
+ getDistinctGrades(): Observable<string[]> {
+  return this.http.get<GradeDTO[]>(`${this.BaseUrl}/GetDistinctGrades`).pipe(
+    map((grades: GradeDTO[]) =>
+      [...new Set(grades.map(g => g.gradeName))]
+    )
+  );
+}
+
 }

@@ -9,7 +9,7 @@ import { CreateTermDTO , TermDTO } from '../InterFace/term-dto';
   providedIn: 'root'
 })
 export class TermService {
-  private baseUrl=`https://api.biochemacademy.net/api/Terms`;
+  private baseUrl=`http://localhost:5292/api/Terms`;
   private token = localStorage.getItem('token') || '';
   
   constructor(private http: HttpClient) {}

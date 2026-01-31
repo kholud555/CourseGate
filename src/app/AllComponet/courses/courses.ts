@@ -1,25 +1,30 @@
 import { Component, OnInit } from '@angular/core';
-import { StudentService } from '../../service/Student/student-service';
-import { ActivatedRoute, Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
+import { Router, ActivatedRoute } from '@angular/router';
+import { CommonModule, Location } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
+import { StudentService } from '../../service/Student/student-service';
 import { GradeService } from '../../service/grade-service';
-import { TermService } from '../../service/term-service';
-import { UnitService } from '../../service/unit-service';
 import { LessonService } from '../../service/lesson-service';
 import { AccessControlService } from '../../service/access-controll-service';
+import { SubjectService } from '../../service/subject';
 
-import { TermDTO } from '../../InterFace/term-dto';
-import { GradeDTO } from '../../InterFace/grade-dto';
-import { UnitDTO } from '../../InterFace/unit-dto';
-import { LessonDTO } from '../../InterFace/lesson-dto';
 import { Profile } from '../../InterFace/register';
+import { SubjectDTO } from '../../InterFace/subject';
+import { GradeDTO } from '../../InterFace/grade-dto';
+
 import { NavBar } from "../nav-bar/nav-bar";
-import { Location } from '@angular/common';
+import {
+  AcademicStructureDTO,
+  TermStructureDTO,
+  UnitStructureDTO
+} from '../../InterFace/access-control-dto';
+import { LessonDTO } from '../../InterFace/lesson-dto';
 
 @Component({
   selector: 'app-courses',
-  imports: [CommonModule, NavBar],
+  standalone: true,
+  imports: [CommonModule, NavBar, FormsModule],
   templateUrl: './courses.html',
   styleUrls: ['./courses.css']
 })
@@ -35,177 +40,285 @@ export class Courses implements OnInit {
     parentNumber: ""
   };
 
-  terms: TermDTO[] = [];
-  SelectLesson:any;
-  unitsByTerm: Map<number, UnitDTO[]> = new Map();
-  lessonsByUnit: Map<number, LessonDTO[]> = new Map();
+  subjects: SubjectDTO[] = [];
+  selectedSubjectId: number = 0;
 
-  expandedTerms: Set<number> = new Set();
-  expandedUnits: Set<number> = new Set();
+  subjectGrades: GradeDTO[] = [];
+  allowedGrades: GradeDTO[] = [];
+
+  structureTerms: TermStructureDTO[] = [];
+  expandedTerms: Set<string> = new Set();
+  expandedUnits: Set<string> = new Set();
+
+  permissions: {
+    grantedGrade: number[],
+    grantedTerms: number[],
+    grantedUnits: number[],
+    grantedLessons: number[]
+  } | null = null;
+
+  // gradeName من الـ route
+  gradeNameFromRoute: string = "";
 
   constructor(
-   
     private router: Router,
+    private route: ActivatedRoute,
     private studentService: StudentService,
     private gradeService: GradeService,
-    private termService: TermService,
-    private unitService: UnitService,
     private lessonService: LessonService,
     private accessService: AccessControlService,
-     private location: Location,
+    private subjectService: SubjectService,
+    private location: Location,
   ) {}
 
   ngOnInit(): void {
-    this.loadInitialData();
-     // جلب الدرس المختار
-  this.SelectLesson = this.lessonService.getLesson();
-   // جلب الدرس المختار
- 
-  }
-  goBack() {
-    this.location.back();
+   
+    // اقرأ params بدري
+    this.readRouteParamsAndFetch();
+
+    // هات المواد
+    this.loadSubjects();
+
+    // هات profile + permissions
+    this.loadProfileThenPermissions();
   }
 
+  goBack() { this.location.back(); }
 
-  // 🚀 تحميل البروفايل ثم الجريد ثم التيرمز
-  loadInitialData() {
+  // ---------- Helpers ----------
+  getTermKey(term: TermStructureDTO): string {
+    return (term as any).termName ?? (term as any).TermName;
+  }
+
+  getUnitKey(unit: UnitStructureDTO): string {
+    return (unit as any).unitName ?? (unit as any).UnitName;
+  }
+
+  getLessonId(lesson: LessonDTO | any): number {
+    return lesson.id ?? lesson.Id;
+  }
+
+  // ---------- Read Route Params ----------
+  readRouteParamsAndFetch(): void {
+   // console.log("✅ readRouteParamsAndFetch called");
+
+    this.route.paramMap.subscribe(params => {
+    //  console.log("✅ paramMap fired", params.keys);
+
+      const subjectId = Number(params.get('subjectId'));
+      const gradeName = params.get('gradeName');
+
+      const qSubjectId = Number(this.route.snapshot.queryParamMap.get('subjectId'));
+      const qGradeName = this.route.snapshot.queryParamMap.get('gradeName');
+
+     // console.log("route subjectId:", subjectId, "route gradeName:", gradeName);
+     // console.log("query subjectId:", qSubjectId, "query gradeName:", qGradeName);
+
+      // subjectId من route أو query
+      this.selectedSubjectId = subjectId || qSubjectId || 0;
+
+      // gradeName من route/query أو fallback للـ profile (لو جه بعدين)
+      const routeGrade = gradeName || qGradeName || "";
+      this.gradeNameFromRoute = routeGrade
+        ? decodeURIComponent(routeGrade)
+        : (this.studentData.grade || "");
+
+      // console.log("✅ final selectedSubjectId:", this.selectedSubjectId);
+      // console.log("✅ final gradeNameFromRoute:", this.gradeNameFromRoute);
+
+      // لو في subject + grade جاهزين → fetch
+      if (this.selectedSubjectId && this.gradeNameFromRoute) {
+        this.resetStructureUI();
+        this.fetchStructure(this.gradeNameFromRoute);
+      }
+    });
+  }
+
+  resetStructureUI() {
+    this.structureTerms = [];
+    this.expandedTerms.clear();
+    this.expandedUnits.clear();
+  }
+
+  // ---------- Subjects ----------
+  loadSubjects(): void {
+    this.subjectService.getAllSubjects().subscribe({
+      next: (res) => {
+     //   console.log("✅ subjects:", res);
+        this.subjects = res;
+      },
+      error: (err) => console.error("Error loading subjects:", err)
+    });
+  }
+
+  // ✅ لما تختاري subject من dropdown
+  onSubjectChange(subjectId: number): void {
+    this.selectedSubjectId = +subjectId;
+
+    // grade fallback: route أولًا، لو فاضي خد من profile
+    const gradeName = this.gradeNameFromRoute || this.studentData.grade;
+
+   // console.log("✅ onSubjectChange subjectId:", this.selectedSubjectId, "grade:", gradeName);
+
+    if (!this.selectedSubjectId || !gradeName) return;
+
+    this.resetStructureUI();
+    this.fetchStructure(gradeName);
+  }
+
+  // ---------- Profile -> StudentId -> Permissions ----------
+  loadProfileThenPermissions(): void {
     this.studentService.getStudentProfile().subscribe({
-      next: (profile) => {
-    
+      next: async (profile) => {
+     //   console.log("✅ profile:", profile);
+
         this.studentData = profile;
         sessionStorage.setItem('studentProfile', JSON.stringify(profile));
 
-        this.loadStudentId();
+        await this.loadStudentId();
+        await this.loadPermissions();
 
-        if (this.studentData.grade) {
-          this.loadStudentGrade();
-        } else {
-          console.error("❌ grade is EMPTY → terms will not load");
+        // ✅ لو gradeNameFromRoute كانت فاضية قبل ما profile ييجي
+        if (!this.gradeNameFromRoute && this.studentData.grade) {
+          this.gradeNameFromRoute = this.studentData.grade;
+         // console.log("✅ gradeNameFromRoute fallback from profile:", this.gradeNameFromRoute);
+        }
+
+        // ✅ لو subject متحدد بالفعل → fetch تاني بعد صلاحيات/grade
+        if (this.selectedSubjectId && this.gradeNameFromRoute) {
+          this.resetStructureUI();
+          this.fetchStructure(this.gradeNameFromRoute);
         }
       },
-
       error: (err) => console.error("Error loading profile:", err)
     });
   }
 
-  // ✔ تحميل studentId من السيرفر أو sessionStorage
-  loadStudentId() {
-    const storedId = sessionStorage.getItem("studentId");
+  loadStudentId(): Promise<void> {
+    return new Promise((resolve) => {
+      const storedId = sessionStorage.getItem("studentId");
+      if (storedId) {
+        this.studentId = +storedId;
+        resolve();
+        return;
+      }
 
-    if (storedId) {
-      this.studentId = +storedId;
-      return;
-    }
-
-    this.studentService.GetStudentdIdByUserId().subscribe({
-      next: (id) => {
-        this.studentId = id;
-        sessionStorage.setItem("studentId", id.toString());
-      },
-      error: (err) => console.error(err)
-    });
-  }
-
-  // ✔ تحميل الجريد بناءً على gradeName
-  loadStudentGrade() {
-   
-    this.gradeService.getGradeByName(this.studentData.grade).subscribe({
-      next: (grade) => {
-        if (grade) {
-        
-          this.loadTerms(grade.id);
-        } else {
-          console.error("❌ Grade Not Found");
+      this.studentService.GetStudentdIdByUserId().subscribe({
+        next: (id) => {
+          this.studentId = id;
+          sessionStorage.setItem("studentId", id.toString());
+          resolve();
+        },
+        error: (err) => {
+          console.error(err);
+          resolve();
         }
-      },
-
-      error: (err) => console.error("Error loading grade:", err)
+      });
     });
   }
 
-  // ✔ تحميل التيرمز
-  loadTerms(gradeId: number) {
-    this.termService.getTermsByGrade(gradeId).subscribe({
-      next: (terms) => {
-       
-        this.terms = terms;
-        sessionStorage.setItem('terms', JSON.stringify(terms));
-      },
-
-      error: (err) => console.error("Error loading terms:", err)
-    });
-  }
-
-  // ✔ فتح التيرم وتحميل وحداته
-  toggleTerm(termId: number) {
-    if (this.expandedTerms.has(termId)) {
-      this.expandedTerms.delete(termId);
-    } else {
-      this.expandedTerms.add(termId);
-
-      if (!this.unitsByTerm.has(termId)) {
-        this.loadUnitsForTerm(termId);
+  loadPermissions(): Promise<void> {
+    return new Promise((resolve) => {
+      const storedPerms = sessionStorage.getItem("permissions");
+      if (storedPerms) {
+        this.permissions = JSON.parse(storedPerms);
+        resolve();
+        return;
       }
-    }
-  }
 
-  // ✔ تحميل الوحدات للتيرم
-  loadUnitsForTerm(termId: number) {
-    this.unitService.getUnitsByTerm(termId).subscribe({
-      next: (units) => {
-       
-        this.unitsByTerm.set(termId, units);
+      if (!this.studentId) { resolve(); return; }
 
-        const obj = Object.fromEntries(this.unitsByTerm);
-        sessionStorage.setItem('unitsByTerm', JSON.stringify(obj));
-      },
+      this.accessService.getStudentPermissions(this.studentId, true).subscribe({
+        next: (res: any) => {
+        //  console.log("✅ permissions:", res);
 
-      error: (err) => console.error("Error loading units:", err)
+          this.permissions = {
+            grantedGrade:   res.grantedGrade   ?? res.GrantedGrade   ?? [],
+            grantedTerms:   res.grantedTerms   ?? res.GrantedTerms   ?? [],
+            grantedUnits:   res.grantedUnits   ?? res.GrantedUnits   ?? [],
+            grantedLessons: res.grantedLessons ?? res.GrantedLessons ?? []
+          };
+
+          sessionStorage.setItem("permissions", JSON.stringify(this.permissions));
+          resolve();
+        },
+        error: (err) => {
+          console.error("Error loading permissions:", err);
+          resolve();
+        }
+      });
     });
   }
 
-  // ✔ فتح الوحدة وتحميل الدروس
-  toggleUnit(unitId: number) {
-    if (this.expandedUnits.has(unitId)) {
-      this.expandedUnits.delete(unitId);
-    } else {
-      this.expandedUnits.add(unitId);
+  // ---------- fetch structure ----------
+  fetchStructure(gradeName: string) {
+   // console.log("✅ fetchStructure called", this.selectedSubjectId, gradeName);
 
-      if (!this.lessonsByUnit.has(unitId)) {
-        this.loadLessonsForUnit(unitId);
-      }
-    }
+    this.accessService.getStructureOfGrade(this.selectedSubjectId, gradeName)
+      .subscribe({
+        next: (dto: any) => {
+         // console.log("✅ structure response:", dto);
+
+          const first = dto.firstTerm ?? dto.FirstTerm ?? [];
+          const second = dto.secondTerm ?? dto.SecondTerm ?? [];
+          let terms: any[] = [...first, ...second];
+
+          // ✅ فلترة اختيارية حسب صلاحيات الدروس
+          const allowedLessons =
+            (this.permissions?.grantedLessons ?? []).filter(x => x && x !== 0);
+
+          if (allowedLessons.length > 0) {
+            terms = terms.map((term: any) => ({
+              ...term,
+              units: (term.units ?? term.Units ?? []).map((unit: any) => ({
+                ...unit,
+                lessons: (unit.lessons ?? unit.Lessons ?? []).filter((lesson: any) =>
+                  allowedLessons.includes(this.getLessonId(lesson))
+                )
+              })).filter((u: any) => (u.lessons ?? u.Lessons ?? []).length > 0)
+            }));
+          }
+
+          // Normalize camelCase للعرض
+          this.structureTerms = terms.map((t: any) => ({
+            termName: t.termName ?? t.TermName,
+            units: (t.units ?? t.Units ?? []).map((u: any) => ({
+              unitName: u.unitName ?? u.UnitName,
+              lessons: (u.lessons ?? u.Lessons ?? []).map((l: any) => ({
+                id: l.id ?? l.Id,
+                title: l.title ?? l.Title,
+                description: l.description ?? l.Description,
+                order: l.order ?? l.Order,
+                unitId: l.unitId ?? l.UnitId
+              }))
+            }))
+          })) as any;
+
+        //  console.log("✅ structureTerms ready:", this.structureTerms);
+        },
+        error: (err) => {
+          console.error("❌ structure error:", err);
+          this.structureTerms = [];
+        }
+      });
   }
 
-  // ✔ تحميل الدروس
-  loadLessonsForUnit(unitId: number) {
-    this.lessonService.getLessonsByUnit(unitId).subscribe({
-      next: (lessons) => {
-       
-        this.lessonsByUnit.set(unitId, lessons);
-
-        const obj = Object.fromEntries(this.lessonsByUnit);
-        sessionStorage.setItem('lessonsByUnit', JSON.stringify(obj));
-      },
-
-      error: (err) => console.error("Error loading lessons:", err)
-    });
+  // ---------- UI toggles ----------
+  toggleTerm(termKey: string) {
+    if (this.expandedTerms.has(termKey)) this.expandedTerms.delete(termKey);
+    else this.expandedTerms.add(termKey);
   }
 
-  // ✔ getter لعرض الوحدات
-  getUnitsForTerm(termId: number): UnitDTO[] {
-    return this.unitsByTerm.get(termId) || [];
+  toggleUnit(unitKey: string) {
+    if (this.expandedUnits.has(unitKey)) this.expandedUnits.delete(unitKey);
+    else this.expandedUnits.add(unitKey);
   }
 
-  // ✔ getter لعرض الدروس
-  getLessonsForUnit(unitId: number): LessonDTO[] {
-    return this.lessonsByUnit.get(unitId) || [];
-  }
-
-  // ✔ فتح الدرس
-  goToLesson(lesson: LessonDTO) {
-    this.lessonService.setLesson(lesson);
-
+  // ---------- open lesson ----------
+  goToLesson(lesson: LessonDTO | any) {
+    const id = this.getLessonId(lesson);
+    sessionStorage.setItem("selectedLessonId", id.toString());
+    this.lessonService.setLesson(lesson as any);
     this.router.navigate(['/CourseLessonMedia']);
   }
 }
